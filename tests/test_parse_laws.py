@@ -22,7 +22,7 @@ OJ_PAGE = """
 <p class="ti-section-2">Rights</p>
 <p class="oj-ti-art">Article 2</p>
 <p class="oj-sti-art">Scope</p>
-<p class="oj-normal">This Regulation applies to everyone.</p>
+<p class="oj-normal">This Regulation applies to everyone above 10<span class="oj-super">25</span> operations.</p>
 <p class="oj-normal">Done at Brussels, 13 June 2024.</p>
 <p class="oj-doc-ti">ANNEX I</p>
 <p class="oj-doc-ti">List of legislation</p>
@@ -75,6 +75,12 @@ def test_footnotes_and_signature_removed():
     assert "OJ C 123" not in all_text          # footnote text removed
     assert "procedure (3)" not in all_text     # footnote number removed
     assert "Done at Brussels" not in all_text  # signature not inside Article 2
+
+
+def test_superscript_numbers_keep_their_meaning():
+    pieces = split_lines(to_lines(clean_html(OJ_PAGE)))
+    article2 = next(p for p in pieces if p["type"] == "article" and p["number"] == "2")
+    assert "above 10^25 operations" in article2["text"]
 
 
 def test_section_and_annex():

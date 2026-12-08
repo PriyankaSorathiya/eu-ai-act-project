@@ -1,0 +1,3 @@
+# What the chat page needs (Step 8)
+streamlit
+requests

@@ -1,0 +1,62 @@
+# Step 3:  docker compose up -d                       -> only Qdrant (the vector database)
+# Step 10: docker compose --profile app up -d --build -> Qdrant + API + chat page
+#
+#   Qdrant dashboard: http://localhost:6333/dashboard
+#   API test page:    http://localhost:8000/docs
+#   Chat page:        http://localhost:8501
+#   Stop everything:  docker compose --profile app down
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0   # fixed version, so the project always works the same way
+    container_name: eu-law-qdrant
+    ports:
+      - "6333:6333"   # REST API + dashboard
+      - "6334:6334"   # gRPC API (faster, optional)
+    volumes:
+      # A Docker "named volume" keeps the data when Qdrant restarts.
+      # (A normal Windows folder is too slow for Qdrant and causes time-outs.)
+      - qdrant_data:/qdrant/storage
+    restart: unless-stopped
+
+  api:
+    profiles: ["app"]
+    build: .
+    container_name: eu-law-api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # inside Docker, "localhost" is the container itself, so we use the service names
+      QDRANT_URL: http://qdrant:6333
+      OLLAMA_URL: http://host.docker.internal:11434   # Ollama runs on your laptop, outside Docker
+      CACHE_FILE: /cache/cache.sqlite
+      RETRIEVAL_MODE: ${DOCKER_RETRIEVAL_MODE:-rerank}   # use "hybrid" if the container runs out of memory
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - hf_models:/models        # downloaded AI models are kept here (only downloaded once)
+      - api_cache:/cache
+    ports:
+      - "8000:8000"
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
+  ui:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    container_name: eu-law-ui
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  hf_models:
+  api_cache:

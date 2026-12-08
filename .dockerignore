@@ -1,0 +1,17 @@
+# Files Docker does NOT copy into the images (keeps them small and secrets out)
+.git
+.github
+.venv
+venv
+.env
+**/__pycache__
+.pytest_cache
+data/raw
+data/processed/chunks.jsonl
+data/processed/embeddings*
+data/cache.sqlite
+qdrant_storage
+logs
+eval/results
+notebooks
+docs

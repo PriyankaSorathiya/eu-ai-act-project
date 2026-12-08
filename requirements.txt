@@ -1,8 +1,19 @@
-# Step 0-1: settings and downloading/parsing the laws
-python-dotenv
+# Everything for working on your laptop: API + chat page + Step 1 tools + evaluation + tests
+-r requirements-api.txt
+-r requirements-ui.txt
+
+# Step 1: download and parse the laws
 requests
 beautifulsoup4
 lxml
 
-# Testing
+# Step 5: compare with LlamaIndex
+llama-index-core
+llama-index-retrievers-bm25
+
+# Step 6: evaluation
+ragas==0.4.4
+
+# Tests
 pytest
+httpx

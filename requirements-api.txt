@@ -1,0 +1,14 @@
+# What the API needs to run (also used in the Docker image)
+python-dotenv
+numpy
+sentence-transformers          # embeddings (bge-m3) + reranker
+qdrant-client>=1.20            # vector database
+rank-bm25                      # keyword search (Step 5)
+langchain-core                 # RAG chain
+langchain-ollama               # LLM on your laptop
+langchain-openai               # LLM on Azure OpenAI (Step 9)
+presidio-analyzer              # personal data detection (Step 7)
+presidio-anonymizer
+fastapi                        # API (Step 8)
+uvicorn[standard]
+langfuse                       # monitoring (Step 9)

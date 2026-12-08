@@ -1,0 +1,14 @@
+# Light set for GitHub Actions: everything the tests need, but no big AI models
+python-dotenv
+requests
+beautifulsoup4
+lxml
+numpy
+qdrant-client>=1.20
+rank-bm25
+langchain-core
+langchain-ollama
+langchain-openai
+fastapi
+httpx
+pytest

@@ -52,6 +52,10 @@ def clean_html(html: str) -> BeautifulSoup:
             a.decompose()
     for tag in soup.select(".oj-note-tag, .note-tag"):
         tag.decompose()
+    # superscript numbers, like "10<sup>25</sup>" -> "10^25" (otherwise it reads "10 25")
+    for tag in soup.find_all(lambda t: t.name == "sup" or "super" in " ".join(t.get("class") or [])):
+        text = tag.get_text(strip=True)
+        tag.replace_with(f"^{text}" if text.isdigit() else text)
     return soup
 
 
@@ -78,6 +82,7 @@ def to_lines(soup: BeautifulSoup) -> list[str]:
             text = tag.get_text(" ", strip=True)
         text = MARKER.sub("", text.replace("\xa0", " "))
         text = re.sub(r"\s+", " ", text).strip()
+        text = re.sub(r"(\d) \^(\d)", r"\1^\2", text)  # "10 ^25" -> "10^25"
         if text and not ONLY_DASHES.match(text):
             lines.append(text)
     return lines

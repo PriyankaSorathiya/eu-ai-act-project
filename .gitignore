@@ -17,3 +17,14 @@ data/processed/*
 .vscode/
 .idea/
 .ipynb_checkpoints/
+
+# Qdrant database files (made by docker compose)
+qdrant_storage/
+
+# Step 10: the parsed laws ARE saved in git (GitHub Actions and the Docker build need them)
+!data/processed/laws.jsonl
+
+# Made by the app
+logs/
+data/cache.sqlite
+eval/results/
